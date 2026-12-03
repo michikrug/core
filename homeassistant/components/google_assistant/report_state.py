@@ -102,15 +102,13 @@ def async_enable_report_state(
             and old_state.state != new_state.state
             and (notifications := entity.notifications_serialize()) is not None
         ):
-            if TYPE_CHECKING:
-                assert entity.state is not None
             event_id = uuid4().hex
             payload = {
-                "devices": {"notifications": {entity.state.entity_id: notifications}}
+                "devices": {"notifications": {new_state.entity_id: notifications}}
             }
             _LOGGER.info(
                 "Sending event notification for entity %s",
-                entity.state.entity_id,
+                new_state.entity_id,
             )
             result = await google_config.async_sync_notification_all(event_id, payload)
             if result != 200:
